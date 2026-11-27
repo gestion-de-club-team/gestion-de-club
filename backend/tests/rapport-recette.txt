@@ -1,0 +1,59 @@
+Rapport de recette — 27/11/2026 22:52:36
+
+✅ T-01 — Club sans nom : refusé avec message sur le champ nom
+✅ T-02 — Club avec nom et e-mail valides : configuration enregistrée
+✅ T-03 — Faculté incompatible avec l'établissement : refusée côté serveur
+✅ Sécurité — Nom de club contenant du HTML : refusé
+✅ T-04 — E-mail mal formé : formulaire bloqué avec message précis
+✅ §8.1 — Consentement non coché : refusé
+✅ §8.1 — Motivation de moins de 30 caractères : refusée
+✅ §8.4 — Valeur hors liste (cycle) : refusée
+✅ T-08 — Exécutable renommé en PDF : refusé après vérification du type réel
+✅ Parcours B — Candidature valide avec CV PDF : acceptée + code de suivi
+✅ T-05 — Même candidature envoyée deux fois : une seule active + message
+✅ T-06 — Date de naissance future : NON APPLICABLE — la date de naissance n'est pas collectée (§8.2 : déclaration d'éligibilité à la place)
+✅ §7.4 — Le responsable RH voit la nouvelle candidature
+✅ T-18 — CV par URL directe sans être connecté : refusé
+✅ T-18 — CV demandé par un simple membre : refusé
+✅ T-18 — CV téléchargé par le responsable RH : autorisé (et journalisé)
+✅ §7.4 — Le candidat suit sa candidature sans voir les commentaires internes
+✅ §7.4 — Complément demandé sans message : refusé
+✅ §7.4 — Complément demandé avec message : OK
+✅ §5 — Le candidat corrige sa candidature tant qu'elle n'est pas verrouillée
+✅ Parcours B — Acceptation : compte invité créé + lien d'activation
+✅ §5 — Candidature acceptée : plus modifiable (verrouillée)
+✅ RG-02 — Compte non activé (e-mail non vérifié) : connexion refusée
+✅ §8.4 — Mot de passe trop faible : refusé
+✅ RG-02 — Activation par le lien reçu : compte activé
+✅ RG-01 — Nouveau membre connecté et rattaché à son département
+✅ T-09 — Un membre tente d'ouvrir la gestion des membres : refusé côté serveur
+✅ T-09 — Un membre tente de modifier les paramètres : refusé côté serveur
+✅ T-09 — Un membre tente de lire le journal d'audit : refusé
+✅ T-10 — Le responsable Communication consulte le département RH : refusé
+✅ T-10 — Le responsable Communication liste les membres des RH : refusé
+✅ T-10 — Le responsable Communication consulte SON département : autorisé
+✅ T-15 — Export des membres par un simple membre : module d'export non inclus au MVP (Version 2) ; la liste des membres lui est déjà refusée (T-09)
+✅ T-07 — Tâche avec échéance antérieure au début : refusée
+✅ Parcours C — Le Manager crée une tâche pour un membre de son département
+✅ T-10 — Le responsable Communication crée une tâche dans le département RH : refusé
+✅ §7.6 — La personne chargée ne peut pas clôturer elle-même : refusé
+✅ T-14 — Deux personnes modifient la même tâche : la 2e reçoit un conflit (rien n'est écrasé)
+✅ RG-08 — Tâche terminée : date de clôture et historique conservés
+✅ §7.15 — Notification « tâche attribuée » reçue, sans détail privé
+✅ T-07 — Événement qui finit avant de commencer : refusé
+✅ §12 — Double clic sur « S'inscrire » : pas de doublon
+✅ T-13 — Événement à capacité maximale : liste d'attente activée
+✅ T-13 — Une place se libère : le premier de la liste d'attente est confirmé
+✅ RG-10 — Événement complet sans liste d'attente : inscription bloquée
+✅ §7.8 — Événement réservé aux membres : invisible pour un visiteur
+✅ T-11 — Membre désactivé : compte bloqué, historique conservé
+✅ §5.2 — Révocation immédiate : la session ouverte d'un membre suspendu est coupée
+✅ RG-05 — Poste limité à 1 titulaire déjà occupé : refusé
+✅ T-17 — Après trop d'échecs : connexion temporairement bloquée et journalisée
+✅ RG-12 — Changements de statut, validations et téléchargements de CV journalisés
+✅ RG-07 — Mandat qui chevauche le mandat en cours : refusé
+✅ RG-07 — Mandat avec fin avant début : refusé
+✅ T-12 — Fin du mandat : anciens postes archivés et droits recalculés (le président perd l'accès), les membres restent membres
+✅ T-16 — Sauvegarde / restauration : procédure manuelle documentée dans le README (mongodump / mongorestore)
+
+Résultat : 55 réussi(s), 0 échoué(s).

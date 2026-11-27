@@ -1,0 +1,4 @@
+node_modules
+uploads/cv/*
+uploads/logos/*
+!uploads/**/.gitkeep
