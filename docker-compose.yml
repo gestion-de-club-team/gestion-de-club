@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo-club
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - club-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend-club
+    restart: unless-stopped
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/gestionDeClub
+      - JWT_SECRET=secret_jwt_devops_2026
+      - NODE_ENV=production
+      - TRUST_PROXY=1
+      - FRONTEND_URL=http://localhost:3000
+    depends_on:
+      - mongo
+    networks:
+      - club-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_SERVEUR=""
+    container_name: frontend-club
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - club-net
+
+volumes:
+  mongo_data:
+
+networks:
+  club-net:
+    driver: bridge
