@@ -1,0 +1,51 @@
+pipeline {
+    agent any
+    environment {
+        IMAGE_BACKEND = "gestion-club-backend"
+        IMAGE_FRONTEND = "gestion-club-frontend"
+        VERSION = "${env.TAG_NAME ?: 'latest'}"
+    }
+    stages {
+        stage('Récupération du code') {
+            steps {
+                echo "Déploiement de la version : ${VERSION}"
+                checkout scm
+            }
+        }
+        stage('Construction des images de production') {
+            steps {
+                echo 'Construction des images Docker pour la production...'
+                bat "docker build -t ${IMAGE_BACKEND}:${VERSION} ./backend"
+                bat "docker build -t ${IMAGE_FRONTEND}:${VERSION} ./frontend"
+            }
+        }
+        stage('Vérification des images') {
+            steps {
+                echo 'Vérification des images construites...'
+                bat "docker image inspect ${IMAGE_BACKEND}:${VERSION}"
+                bat "docker image inspect ${IMAGE_FRONTEND}:${VERSION}"
+            }
+        }
+        stage('Déploiement production') {
+            steps {
+                echo 'Lancement de l application en production...'
+                bat 'docker compose up -d'
+                sleep(time: 20, unit: 'SECONDS')
+            }
+        }
+        stage('Smoke test') {
+            steps {
+                echo 'Test que l application répond...'
+                bat 'curl -f http://localhost:3000/ || exit 1'
+            }
+        }
+    }
+    post {
+        success { echo "Version ${VERSION} déployée avec succès !" }
+        failure {
+            echo "Échec du déploiement de la version ${VERSION}."
+            bat 'docker compose down'
+        }
+        always { bat 'docker compose down' }
+    }
+}
