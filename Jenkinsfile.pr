@@ -1,0 +1,54 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Vérification du code') {
+            steps {
+                echo 'Récupération du code source...'
+                checkout scm
+            }
+        }
+
+        stage('Installation des dépendances Backend') {
+            steps {
+                dir('backend') {
+                    echo 'Installation des dépendances Node.js backend...'
+                    bat 'npm ci'
+                }
+            }
+        }
+
+        stage('Installation des dépendances Frontend') {
+            steps {
+                dir('frontend') {
+                    echo 'Installation des dépendances Node.js frontend...'
+                    bat 'npm ci'
+                }
+            }
+        }
+
+        stage('Vérification Docker') {
+            steps {
+                echo 'Vérification que Docker est disponible...'
+                bat 'docker --version'
+                bat 'docker compose version'
+            }
+        }
+
+        stage('Construction des images Docker') {
+            steps {
+                echo 'Construction des images Docker...'
+                bat 'docker compose build'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'PR validée avec succès !'
+        }
+        failure {
+            echo 'Échec — la PR ne peut pas être mergée.'
+        }
+    }
+}
