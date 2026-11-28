@@ -1,0 +1,55 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Récupération du code') {
+            steps {
+                echo 'Récupération du code depuis la branche dev...'
+                checkout scm
+            }
+        }
+
+        stage('Construction des images') {
+            steps {
+                echo 'Construction de toutes les images Docker...'
+                bat 'docker compose build'
+            }
+        }
+
+        stage('Démarrage des conteneurs') {
+            steps {
+                echo 'Démarrage de l application...'
+                bat 'docker compose up -d'
+            }
+        }
+
+        stage('Test de santé') {
+            steps {
+                echo 'Attente du démarrage...'
+                sleep(time: 15, unit: 'SECONDS')
+                echo 'Vérification que l application répond...'
+                bat 'curl -f http://localhost:3000/ || exit 1'
+            }
+        }
+
+        stage('Archivage') {
+            steps {
+                echo 'Archivage du docker-compose...'
+                archiveArtifacts artifacts: 'docker-compose.yml', allowEmptyArchive: true
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Déploiement sur dev réussi !'
+        }
+        failure {
+            echo 'Échec du déploiement sur dev.'
+            bat 'docker compose down'
+        }
+        always {
+            bat 'docker compose down'
+        }
+    }
+}
