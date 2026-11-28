@@ -29,7 +29,7 @@ pipeline {
         stage('Déploiement production') {
             steps {
                 echo 'Lancement de l application en production...'
-                bat 'docker compose up -d'
+                bat 'docker-compose up -d'
                 sleep(time: 20, unit: 'SECONDS')
             }
         }
@@ -44,8 +44,8 @@ pipeline {
         success { echo "Version ${VERSION} déployée avec succès !" }
         failure {
             echo "Échec du déploiement de la version ${VERSION}."
-            bat 'docker compose down'
+            bat 'docker-compose down'
         }
-        always { bat 'docker compose down' }
+        always { bat 'docker-compose down' }
     }
 }
