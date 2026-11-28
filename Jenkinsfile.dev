@@ -12,14 +12,14 @@ pipeline {
         stage('Construction des images') {
             steps {
                 echo 'Construction de toutes les images Docker...'
-                bat 'docker compose build'
+                bat '"C:\\Users\\kaisc\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" build'
             }
         }
 
         stage('Démarrage des conteneurs') {
             steps {
                 echo 'Démarrage de l application...'
-                bat 'docker compose up -d'
+                bat '"C:\\Users\\kaisc\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" up -d'
             }
         }
 
@@ -44,12 +44,10 @@ pipeline {
         success {
             echo 'Déploiement sur dev réussi !'
         }
+
         failure {
             echo 'Échec du déploiement sur dev.'
-            bat 'docker compose down'
-        }
-        always {
-            bat 'docker compose down'
+            bat(returnStatus: true, script: '"C:\\Users\\kaisc\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" down')
         }
     }
 }
