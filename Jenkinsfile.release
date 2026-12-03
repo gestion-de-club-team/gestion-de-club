@@ -1,51 +1,101 @@
+
 pipeline {
     agent any
+
     environment {
         IMAGE_BACKEND = "gestion-club-backend"
         IMAGE_FRONTEND = "gestion-club-frontend"
         VERSION = "${env.TAG_NAME ?: 'latest'}"
+        FRONTEND_PORT = "3000"
+
+        COMPOSE = '"C:\\Users\\alaad\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe"'
     }
+
     stages {
-        stage('Récupération du code') {
+
+        stage('Checkout') {
             steps {
-                echo "Déploiement de la version : ${VERSION}"
+                echo "Récupération de la version ${VERSION}"
                 checkout scm
             }
         }
-        stage('Construction des images de production') {
+
+        stage('Setup') {
             steps {
-                echo 'Construction des images Docker pour la production...'
+                echo 'Vérification de Docker et Docker Compose...'
+                bat 'docker --version'
+                bat "${COMPOSE} --version"
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Construction des images de production...'
+
                 bat "docker build -t ${IMAGE_BACKEND}:${VERSION} ./backend"
                 bat "docker build -t ${IMAGE_FRONTEND}:${VERSION} ./frontend"
             }
         }
+
         stage('Vérification des images') {
             steps {
-                echo 'Vérification des images construites...'
                 bat "docker image inspect ${IMAGE_BACKEND}:${VERSION}"
                 bat "docker image inspect ${IMAGE_FRONTEND}:${VERSION}"
             }
         }
-        stage('Déploiement production') {
+
+        stage('Run - Déploiement production') {
             steps {
-                echo 'Lancement de l application en production...'
-                bat 'docker compose up -d'
-                sleep(time: 20, unit: 'SECONDS')
+                echo 'Démarrage des conteneurs de production...'
+
+                bat """
+                    set "IMAGE_TAG=${VERSION}"
+                    set "FRONTEND_PORT=3000"
+                    set "FRONTEND_URL=http://localhost:3000"
+
+                    ${COMPOSE} -p club-release up -d --no-build
+                """
             }
         }
+
         stage('Smoke test') {
             steps {
-                echo 'Test que l application répond...'
-                bat 'curl -f http://localhost:3000/ || exit 1'
+                echo 'Attente du démarrage...'
+                sleep(time: 20, unit: 'SECONDS')
+
+                echo 'Test du Frontend...'
+                bat 'curl.exe -f http://localhost:3000/'
+
+                echo 'Test du Backend...'
+                bat 'curl.exe -f http://localhost:3000/api/sante'
+
+                echo 'Vérification des conteneurs...'
+                bat "${COMPOSE} -p club-release ps"
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                echo 'Archivage des fichiers de déploiement...'
+
+                archiveArtifacts artifacts: 'docker-compose.yml,backend/Dockerfile,frontend/Dockerfile,Jenkinsfile.release',
+                    allowEmptyArchive: false
             }
         }
     }
+
     post {
-        success { echo "Version ${VERSION} déployée avec succès !" }
-        failure {
-            echo "Échec du déploiement de la version ${VERSION}."
-            bat 'docker compose down'
+        success {
+            echo "SUCCESS : Version ${VERSION} déployée en production !"
         }
-        always { bat 'docker compose down' }
+
+        failure {
+            echo "FAILURE : Échec du pipeline release."
+            echo 'Les conteneurs existants ne seront pas arrêtés automatiquement.'
+        }
+
+        always {
+            echo 'Fin du pipeline Release.'
+        }
     }
 }

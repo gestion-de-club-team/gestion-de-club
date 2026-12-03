@@ -2,54 +2,71 @@ pipeline {
     agent any
 
     stages {
-        stage('Récupération du code') {
+
+        stage('Checkout') {
             steps {
-                echo 'Récupération du code depuis la branche dev...'
+                echo 'Récupération de la branche dev...'
                 checkout scm
             }
         }
 
-        stage('Construction des images') {
+        stage('Setup') {
             steps {
-                echo 'Construction de toutes les images Docker...'
-                bat 'docker compose build'
+                bat 'docker --version'
+                bat 'docker compose version'
             }
         }
 
-        stage('Démarrage des conteneurs') {
+        stage('Build') {
             steps {
-                echo 'Démarrage de l application...'
-                bat 'docker compose up -d'
+                echo 'Construction des images Development...'
+
+                bat '''
+                    set "IMAGE_TAG=dev"
+                    docker compose -p club-dev build
+                '''
             }
         }
 
-        stage('Test de santé') {
+        stage('Run') {
             steps {
-                echo 'Attente du démarrage...'
-                sleep(time: 15, unit: 'SECONDS')
-                echo 'Vérification que l application répond...'
-                bat 'curl -f http://localhost:3000/ || exit 1'
+                echo 'Démarrage de l application Development...'
+
+                bat '''
+                    set "IMAGE_TAG=dev"
+                    set "FRONTEND_PORT=3001"
+                    set "FRONTEND_URL=http://localhost:3001"
+
+                    docker compose -p club-dev up -d --no-build
+                '''
             }
         }
 
-        stage('Archivage') {
+        stage('Smoke test') {
             steps {
-                echo 'Archivage du docker-compose...'
-                archiveArtifacts artifacts: 'docker-compose.yml', allowEmptyArchive: true
+                sleep(time: 20, unit: 'SECONDS')
+
+                bat 'curl.exe -f http://localhost:3001/'
+                bat 'curl.exe -f http://localhost:3001/api/sante'
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'docker-compose.yml,Jenkinsfile.dev',
+                    allowEmptyArchive: false
             }
         }
     }
 
     post {
         success {
-            echo 'Déploiement sur dev réussi !'
+            echo 'Déploiement Development réussi !'
         }
+
         failure {
-            echo 'Échec du déploiement sur dev.'
-            bat 'docker compose down'
-        }
-        always {
-            bat 'docker compose down'
+            echo 'Échec du déploiement Development.'
+            bat(returnStatus: true, script: 'docker compose -p club-dev down')
         }
     }
 }
