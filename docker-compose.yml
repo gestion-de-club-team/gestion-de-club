@@ -1,44 +1,50 @@
-version: '3.8'
-
 services:
+
   mongo:
     image: mongo:7
-    container_name: mongo-club
     restart: unless-stopped
     volumes:
       - mongo_data:/data/db
     networks:
       - club-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   backend:
+    image: gestion-club-backend:${IMAGE_TAG:-latest}
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: backend-club
     restart: unless-stopped
     environment:
-      - MONGO_URL=mongodb://mongo:27017/gestionDeClub
-      - JWT_SECRET=secret_jwt_devops_2026
-      - NODE_ENV=production
-      - TRUST_PROXY=1
-      - FRONTEND_URL=http://localhost:3000
+      MONGO_URL: mongodb://mongo:27017/gestionDeClub
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-before-production}
+      NODE_ENV: production
+      TRUST_PROXY: "1"
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      PORT: "5000"
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     networks:
       - club-net
 
   frontend:
+    image: gestion-club-frontend:${IMAGE_TAG:-latest}
     build:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        - VITE_SERVEUR=""
-    container_name: frontend-club
+        VITE_SERVEUR: ""
     restart: unless-stopped
     ports:
-      - "3000:80"
+      - "${FRONTEND_PORT:-3000}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_started
     networks:
       - club-net
 
