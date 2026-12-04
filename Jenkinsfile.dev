@@ -1,40 +1,45 @@
+
 pipeline {
     agent any
 
     stages {
-        stage('Récupération du code') {
+        stage('Recuperation du code') {
             steps {
-                echo 'Récupération du code depuis la branche dev...'
+                echo 'Recuperation du code depuis dev...'
                 checkout scm
+            }
+        }
+
+        stage('Verification Docker') {
+            steps {
+                sh 'docker --version'
+                sh 'docker-compose version'
+            }
+        }
+
+        stage('Validation Docker Compose') {
+            steps {
+                echo 'Verification de docker-compose.yml...'
+                sh 'docker-compose config -q'
             }
         }
 
         stage('Construction des images') {
             steps {
-                echo 'Construction de toutes les images Docker...'
-                bat '"C:\\Users\\kaisc\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" build'
+                echo 'Construction des images Docker...'
+                sh 'docker-compose build'
             }
         }
 
-        stage('Démarrage des conteneurs') {
+        stage('Test de sante') {
             steps {
-                echo 'Démarrage de l application...'
-                bat '"C:\\Users\\kaisc\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" up -d'
-            }
-        }
-
-        stage('Test de santé') {
-            steps {
-                echo 'Attente du démarrage...'
-                sleep(time: 15, unit: 'SECONDS')
-                echo 'Vérification que l application répond...'
-                bat 'curl -f http://localhost:3000/ || exit 1'
+                echo 'Verification de l application existante...'
+                sh 'curl -f http://host.docker.internal:3000/ || exit 1'
             }
         }
 
         stage('Archivage') {
             steps {
-                echo 'Archivage du docker-compose...'
                 archiveArtifacts artifacts: 'docker-compose.yml', allowEmptyArchive: true
             }
         }
@@ -42,12 +47,11 @@ pipeline {
 
     post {
         success {
-            echo 'Déploiement sur dev réussi !'
+            echo 'Verification et construction reussies !'
         }
 
         failure {
-            echo 'Échec du déploiement sur dev.'
-            bat(returnStatus: true, script: '"C:\\Users\\kaisc\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe" down')
+            echo 'Echec du pipeline. Les conteneurs existants sont conserves.'
         }
     }
 }
