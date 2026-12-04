@@ -55,7 +55,7 @@ function Profil() {
 
       <div className="grille-2">
         <form className="carte formulaire" onSubmit={enregistrerProfil} noValidate>
-          <h2>Mes informations</h2>
+          <h2>معلوماتي الشخصية</h2>
           <Message type={profil.message.type} texte={profil.message.texte} />
           <div className="ligne-2">
             <ChampTexte f={profil} nom="prenom" label="Prénom" obligatoire />
