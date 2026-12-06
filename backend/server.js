@@ -30,6 +30,12 @@ mongoose
   .catch((err) => console.log("Erreur de connexion MongoDB :", err.message));
 
 app.get("/", (req, res) => res.send("API du club : OK"));
+app.get("/api/sante", (req, res) => {
+    res.status(200).json({
+        status: "OK",
+        message: "Backend opérationnel"
+    });
+});
 
 // ---------- Les routes de l'API ----------
 app.use("/api/installation", require("./routes/installation"));
