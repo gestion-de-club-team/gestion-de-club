@@ -55,7 +55,7 @@ function Profil() {
 
       <div className="grille-2">
         <form className="carte formulaire" onSubmit={enregistrerProfil} noValidate>
-          <h2>معلوماتي الشخصية</h2>
+          <h2>معلوماتي  الشخصية </h2>
           <Message type={profil.message.type} texte={profil.message.texte} />
           <div className="ligne-2">
             <ChampTexte f={profil} nom="prenom" label="Prénom" obligatoire />
@@ -67,7 +67,7 @@ function Profil() {
             <ChampListe f={profil} nom="anneeEtude" label="Année" options={[1, 2, 3, 4, 5].map((a) => ({ valeur: String(a), texte: String(a) }))} />
             <ChampTexte f={profil} nom="specialite" label="Spécialité" maxLength={80} />
           </div>
-          <button className="bouton bouton-principal" disabled={profil.enCours}>Enregistrer</button>
+          <button className="bouton bouton-principal" disabled={profil.enCours}>تسجيل</button>
         </form>
 
         <div>
