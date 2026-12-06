@@ -1,54 +1,100 @@
+
 pipeline {
     agent any
 
+    environment {
+        FRONTEND_PORT = "3000"
+
+        // Nafs chemin Docker Compose utilisé dans Jenkinsfile.release
+        COMPOSE = '"C:\\Users\\alaad\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe"'
+    }
+
     stages {
-        stage('Vérification du code') {
+
+        stage('Checkout') {
             steps {
-                echo 'Récupération du code source...'
                 checkout scm
             }
         }
 
-        stage('Installation Backend') {
+        stage('Prepare Isolated Test Environment') {
             steps {
+                script {
+                    // Nom unique pour chaque job/build
+                    def jobHash = Integer.toHexString(env.JOB_NAME.hashCode())
+                    env.PR_PROJECT = "club-pr-${jobHash}-${env.BUILD_NUMBER}"
+                }
+
+                // Override temporaire : expose le backend uniquement pour les tests
+                writeFile file: 'docker-compose.pr.yml', text: '''
+services:
+  backend:
+    ports:
+      - "5050:5000"
+'''
+
+                bat """
+                    ${COMPOSE} -f docker-compose.yml -f docker-compose.pr.yml -p ${env.PR_PROJECT} up -d --build mongo backend
+                """
+            }
+        }
+
+        stage('Seed Test Database') {
+            steps {
+                bat """
+                    ${COMPOSE} -f docker-compose.yml -f docker-compose.pr.yml -p ${env.PR_PROJECT} exec -T backend npm run seed
+                """
+            }
+        }
+
+        stage('Backend Tests') {
+            steps {
+                script {
+                    // Attendre que le backend démarre
+                    timeout(time: 90, unit: 'SECONDS') {
+                        waitUntil {
+                            return bat(
+                                returnStatus: true,
+                                script: 'powershell -NoProfile -Command "Test-NetConnection localhost -Port 5050 -InformationLevel Quiet"'
+                            ) == 0
+                        }
+                    }
+                }
+
                 dir('backend') {
-                    echo 'Installation des dépendances backend...'
-                    bat 'npm ci'
+                    bat 'set API=http://localhost:5050/api&& npm test'
                 }
             }
         }
 
-        stage('Installation Frontend') {
+        stage('Frontend Build') {
             steps {
                 dir('frontend') {
-                    echo 'Installation des dépendances frontend...'
                     bat 'npm ci'
+                    bat 'npm run build'
                 }
-            }
-        }
-
-        stage('Vérification Docker') {
-            steps {
-                echo 'Vérification que Docker est disponible...'
-                bat 'docker --version'
-                bat 'docker compose version'
-            }
-        }
-
-        stage('Construction Docker') {
-            steps {
-                echo 'Construction des images Docker...'
-                bat 'docker compose build'
             }
         }
     }
 
     post {
-        success {
-            echo 'PR validée avec succès !'
+        always {
+            echo 'Cleaning isolated PR test environment...'
+
+            bat(
+                returnStatus: true,
+                script: """
+                    ${COMPOSE} -f docker-compose.yml -f docker-compose.pr.yml -p ${env.PR_PROJECT} down -v --remove-orphans
+                """
+            )
         }
+
+        success {
+            echo 'SUCCESS: Pull Request tests passed!'
+        }
+
         failure {
-            echo 'Échec — la PR ne peut pas être mergée.'
+            echo 'FAILURE: Pull Request tests failed!'
         }
     }
 }
