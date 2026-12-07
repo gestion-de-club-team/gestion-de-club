@@ -52,15 +52,34 @@ app.use((req, res) => {
 
 // ---------- Gestion centrale des erreurs ----------
 // Express 5 envoie ici toutes les erreurs, même celles des fonctions async.
+// Un middleware d'erreur a 4 paramètres : (err, req, res, next).
 app.use((err, req, res, next) => {
-  if (err.statut) return res.status(err.statut).json({ message: err.message, ...(err.erreurs ? { erreurs: err.erreurs } : {}) });
-  if (err.name === "CastError") return res.status(400).json({ message: "Identifiant invalide." });
+  // 1. Erreur prévue, levée par nous avec erreurHttp(statut, message)
+  if (err.statut) {
+    const reponse = { message: err.message };
+    if (err.erreurs) reponse.erreurs = err.erreurs; // messages par champ
+    return res.status(err.statut).json(reponse);
+  }
+
+  // 2. Erreurs connues de Mongoose / Express → message clair
+  if (err.name === "CastError") {
+    return res.status(400).json({ message: "Identifiant invalide." }); // ex : /api/taches/abc
+  }
   if (err.name === "VersionError") {
+    // Deux personnes ont modifié la même donnée en même temps (T-14)
     return res.status(409).json({ message: "Ces données ont été modifiées par quelqu'un d'autre. Rechargez la page avant de réessayer." });
   }
-  if (err.name === "ValidationError") return res.status(400).json({ message: "Données invalides." });
-  if (err.code === 11000) return res.status(400).json({ message: "Cette valeur existe déjà." });
-  if (err.type === "entity.parse.failed") return res.status(400).json({ message: "Données mal formées." });
+  if (err.name === "ValidationError") {
+    return res.status(400).json({ message: "Données invalides." });
+  }
+  if (err.code === 11000) {
+    return res.status(400).json({ message: "Cette valeur existe déjà." }); // index unique (ex : e-mail)
+  }
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Données mal formées." }); // JSON invalide
+  }
+
+  // 3. Erreur imprévue : on l'affiche dans le terminal, on renvoie 500
   console.error(err); // journalisation des erreurs serveur (§12 Observabilité)
   res.status(500).json({ message: "Erreur serveur. Réessayez plus tard." });
 });

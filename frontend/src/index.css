@@ -453,3 +453,70 @@ a.org-titre { color: var(--bleu-fonce); }
   .barre-filtres .champ { min-width: 100%; }
   .carte { padding: 1.1rem; }
 }
+
+/* =============================================================
+   ANIMATIONS (modernes et légères)
+   Une animation CSS = des @keyframes (les étapes) + la propriété
+   « animation » sur un élément (nom, durée, courbe).
+   ============================================================= */
+
+/* --- Les étapes réutilisables --- */
+@keyframes monter { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes zoomer { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes flotter { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(18px, -24px); } }
+@keyframes degrade { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes reflet { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes balancer { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(6deg); } 80% { transform: rotate(-4deg); } }
+@keyframes pulsation { 0% { box-shadow: 0 0 0 0 rgba(255, 185, 0, 0.6); } 100% { box-shadow: 0 0 0 16px rgba(255, 185, 0, 0); } }
+
+/* --- 1. Chaque nouvelle page arrive en glissant --- */
+.transition-page { animation: monter 0.45s ease-out both; }
+
+/* --- 2. Bandeau d'accueil : fond animé + bulles qui flottent --- */
+.hero { background-size: 200% 200%; animation: degrade 16s ease infinite; }
+.hero::after { content: ""; position: absolute; width: 380px; height: 380px; right: -80px; top: -60px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 185, 0, 0.35), transparent 65%); filter: blur(10px); animation: flotter 9s ease-in-out infinite; }
+.hero-interieur { z-index: 1; }
+.hero-interieur > * { animation: monter 0.7s ease-out both; }
+.hero-interieur > *:nth-child(2) { animation-delay: 0.1s; }
+.hero-interieur > *:nth-child(3) { animation-delay: 0.2s; }
+.hero-interieur > *:nth-child(4) { animation-delay: 0.3s; }
+.hero-interieur > *:nth-child(5) { animation-delay: 0.4s; }
+.hero h1 { background: linear-gradient(90deg, #fff, #ffd76a, #fff); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: monter 0.7s ease-out both, degrade 6s linear infinite; }
+.bouton-jaune { animation: pulsation 2s infinite; }
+
+/* --- 3. Les cartes d'une grille apparaissent l'une après l'autre --- */
+.grille-2 > *, .grille-3 > *, .grille-4 > * { animation: zoomer 0.5s ease-out both; }
+.grille-2 > *:nth-child(2), .grille-3 > *:nth-child(2), .grille-4 > *:nth-child(2) { animation-delay: 0.08s; }
+.grille-2 > *:nth-child(3), .grille-3 > *:nth-child(3), .grille-4 > *:nth-child(3) { animation-delay: 0.16s; }
+.grille-3 > *:nth-child(n+4), .grille-4 > *:nth-child(n+4) { animation-delay: 0.24s; }
+
+/* --- 4. Les cartes se soulèvent au survol --- */
+.carte, .carte-stat, .carte-tache { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s; }
+.carte:hover, .carte-stat:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(16, 24, 40, 0.12); }
+.carte-tache:hover { transform: translateY(-2px); }
+.carte-tableau:hover, .barre-filtres.carte:hover { transform: none; } /* pas pour les gros blocs */
+.carte-stat-icone { transition: transform 0.3s; }
+.carte-stat:hover .carte-stat-icone { transform: scale(1.15) rotate(-6deg); }
+
+/* --- 5. Bouton principal : un reflet lumineux passe au survol --- */
+.bouton-principal { position: relative; overflow: hidden; }
+.bouton-principal::after { content: ""; position: absolute; top: 0; left: 0; width: 40%; height: 100%; background: rgba(255, 255, 255, 0.35); transform: translateX(-120%) skewX(-20deg); }
+.bouton-principal:hover::after { animation: reflet 0.7s ease; }
+.bouton:active:not(:disabled) { transform: scale(0.97); }
+
+/* --- 6. Fenêtres, messages, cloche --- */
+.fond-fenetre { animation: zoomer 0.2s ease-out; }
+.fenetre { animation: monter 0.3s ease-out; }
+.message { animation: monter 0.35s ease-out; }
+.cloche:hover { animation: balancer 0.6s ease; }
+
+/* --- 7. Apparition au défilement (composant <Apparition>) --- */
+.apparition { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.apparition.visible { opacity: 1; transform: none; }
+
+/* --- Accessibilité : on coupe tout si l'utilisateur le demande --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .apparition { opacity: 1; transform: none; }
+}

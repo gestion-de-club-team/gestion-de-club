@@ -85,6 +85,14 @@ npm start        # dans un autre terminal
 npm test         # 55 tests → crée tests/rapport-recette.txt
 ```
 
+Tests unitaires (sans serveur ni base) :
+```bash
+cd backend && npm run test:unitaires   # 24 tests des fonctions utilitaires
+cd frontend && npm test                # 8 tests des fonctions de outils.js
+```
+
+👉 Pour réviser l'oral : lire **[GUIDE_ETUDIANT.md](GUIDE_ETUDIANT.md)** (explication de tout le code + questions/réponses).
+
 Ces tests reprennent **T-01 à T-18** du cahier des charges, ainsi que les règles RG-01 à RG-12. Le fichier `tests/rapport-recette.txt` sert de **rapport de recette**.
 
 - **T-06** (date de naissance dans le futur) : ce test ne s'applique pas. La date de naissance n'est pas demandée. À la place, le candidat déclare qu'il remplit les conditions d'adhésion (§8.2).

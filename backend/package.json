@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "seed": "node seed.js",
-    "test": "node tests/recette.js"
+    "test": "node tests/recette.js",
+    "test:unitaires": "node --test tests/unitaires.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

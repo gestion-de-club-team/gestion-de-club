@@ -98,6 +98,8 @@ const router = createBrowserRouter(
       ],
     },
   ],
+  // Options « future » : activent dès maintenant le comportement de React Router v7
+  // (cela évite seulement des avertissements dans la console, rien d'autre).
   {
     future: { v7_relativeSplatPath: true, v7_fetcherPersist: true, v7_normalizeFormMethod: true, v7_partialHydration: true, v7_skipActionErrorRevalidation: true },
   }

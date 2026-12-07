@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import PropTypes from "prop-types";
 import { SERVEUR } from "../api";
 import { initiales } from "../outils";
+import { Compteur } from "./Animations";
 
 // Message de succès / erreur / info
 export function Message({ type = "info", texte }) {
@@ -37,7 +38,9 @@ export function CarteStat({ titre, valeur, icone, couleur = "bleu", detail }) {
         {icone}
       </span>
       <div>
-        <p className="carte-stat-valeur">{valeur}</p>
+        <p className="carte-stat-valeur">
+          <Compteur valeur={valeur} />
+        </p>
         <p className="carte-stat-titre">{titre}</p>
         {detail && <p className="carte-stat-detail">{detail}</p>}
       </div>

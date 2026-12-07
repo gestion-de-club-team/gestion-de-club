@@ -82,7 +82,9 @@ function PublicLayout() {
             <Message type="alerte" texte="Le site du club est en cours de configuration. La page publique sera bientôt disponible." />
           </div>
         )}
-        <Outlet />
+        <div key={pathname} className="transition-page">
+          <Outlet />
+        </div>
       </main>
 
       <footer className="footer">

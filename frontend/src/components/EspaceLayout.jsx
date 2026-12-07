@@ -114,7 +114,10 @@ function EspaceLayout() {
         </aside>
         <main className="espace-contenu" id="contenu-espace">
           {sessionExpiree && <Message type="alerte" texte="Votre session a expiré. Reconnectez-vous." />}
-          <Outlet />
+          {/* key={pathname} : React recrée la div à chaque page → l'animation se rejoue */}
+          <div key={pathname} className="transition-page">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

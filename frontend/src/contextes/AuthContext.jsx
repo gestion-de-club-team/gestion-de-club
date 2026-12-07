@@ -11,8 +11,11 @@ import { apiFetch } from "../api";
 
 const AuthContext = createContext(null);
 
+// Session « vide » = personne n'est connecté
+const SESSION_VIDE = { user: null, droits: {}, affectations: [] };
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState({ user: null, droits: {}, affectations: [] });
+  const [session, setSession] = useState(SESSION_VIDE);
   const [chargement, setChargement] = useState(true);
   const [expiree, setExpiree] = useState(false);
 
@@ -20,9 +23,9 @@ export function AuthProvider({ children }) {
   const recharger = useCallback(async () => {
     try {
       const data = await apiFetch("/auth/moi");
-      setSession(data.user ? data : { user: null, droits: {}, affectations: [] });
+      setSession(data.user ? data : SESSION_VIDE);
     } catch {
-      setSession({ user: null, droits: {}, affectations: [] });
+      setSession(SESSION_VIDE);
     } finally {
       setChargement(false);
     }
@@ -32,7 +35,7 @@ export function AuthProvider({ children }) {
     recharger();
     // Si une requête répond 401, la session a expiré
     const surExpiration = () => {
-      setSession({ user: null, droits: {}, affectations: [] });
+      setSession(SESSION_VIDE);
       setExpiree(true);
     };
     window.addEventListener("session-expiree", surExpiration);
@@ -46,7 +49,7 @@ export function AuthProvider({ children }) {
 
   const deconnecter = async () => {
     await apiFetch("/auth/deconnexion", { method: "POST" }).catch(() => {});
-    setSession({ user: null, droits: {}, affectations: [] });
+    setSession(SESSION_VIDE);
   };
 
   const valeur = {
