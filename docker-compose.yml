@@ -20,7 +20,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      - "5000:5000"
+      - - "${BACKEND_PORT:-5000}:5000"
     environment:
       MONGO_URL: mongodb://mongo:27017/gestionDeClub
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-before-production}
