@@ -20,7 +20,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      -"5000:5000"
+      - "5000:5000"
     environment:
       MONGO_URL: mongodb://mongo:27017/gestionDeClub
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-before-production}
@@ -34,6 +34,7 @@ services:
     networks:
       - club-net
 
+  
   frontend:
     image: gestion-club-frontend:${IMAGE_TAG:-latest}
     build:
@@ -43,12 +44,13 @@ services:
         VITE_SERVEUR: ""
     restart: unless-stopped
     ports:
-      - "${FRONTEND_PORT:-3000}:80"
+      - "3000:3000"
     depends_on:
       backend:
         condition: service_started
     networks:
       - club-net
+
 
 volumes:
   mongo_data:
