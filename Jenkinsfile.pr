@@ -4,8 +4,9 @@ pipeline {
 
     environment {
         FRONTEND_PORT = "3000"
+        BACKEND_PORT = "5050"
 
-        // Nafs chemin Docker Compose utilisé dans Jenkinsfile.release
+        // Chemin Docker Compose
         COMPOSE = '"C:\\Users\\alaad\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe"'
     }
 
@@ -20,12 +21,11 @@ pipeline {
         stage('Prepare Isolated Test Environment') {
             steps {
                 script {
-                    // Nom unique pour chaque job/build
-                    def jobHash = Integer.toHexString(env.JOB_NAME.hashCode())
-                    env.PR_PROJECT = "club-pr-${jobHash}-${env.BUILD_NUMBER}"
+                    // Nom unique pour chaque Pull Request et Build
+                    env.PR_PROJECT = "club-pr-${env.CHANGE_ID}-${env.BUILD_NUMBER}"
                 }
 
-                // Override temporaire : expose le backend uniquement pour les tests
+                // Configuration temporaire pour les tests PR
                 writeFile file: 'docker-compose.pr.yml', text: '''
 services:
   backend:
@@ -33,6 +33,7 @@ services:
       - "5050:5000"
 '''
 
+                // Creation de l'environnement Docker isole
                 bat """
                     ${COMPOSE} -f docker-compose.yml -f docker-compose.pr.yml -p ${env.PR_PROJECT} up -d --build mongo backend
                 """
@@ -41,6 +42,7 @@ services:
 
         stage('Seed Test Database') {
             steps {
+                // Initialiser uniquement la base de donnees isolee
                 bat """
                     ${COMPOSE} -f docker-compose.yml -f docker-compose.pr.yml -p ${env.PR_PROJECT} exec -T backend npm run seed
                 """
@@ -50,7 +52,7 @@ services:
         stage('Backend Tests') {
             steps {
                 script {
-                    // Attendre que le backend démarre
+                    // Attendre que le backend soit disponible
                     timeout(time: 90, unit: 'SECONDS') {
                         waitUntil {
                             return bat(
@@ -61,6 +63,7 @@ services:
                     }
                 }
 
+                // Execution des tests backend
                 dir('backend') {
                     bat 'set API=http://localhost:5050/api&& npm test'
                 }
@@ -69,8 +72,11 @@ services:
 
         stage('Frontend Build') {
             steps {
+                // Installation des dependances frontend
                 dir('frontend') {
                     bat 'npm ci'
+
+                    // Verification du build frontend
                     bat 'npm run build'
                 }
             }
@@ -81,12 +87,16 @@ services:
         always {
             echo 'Cleaning isolated PR test environment...'
 
-            bat(
-                returnStatus: true,
-                script: """
-                    ${COMPOSE} -f docker-compose.yml -f docker-compose.pr.yml -p ${env.PR_PROJECT} down -v --remove-orphans
-                """
-            )
+            script {
+                if (fileExists('docker-compose.pr.yml') && env.PR_PROJECT) {
+                    bat(
+                        returnStatus: true,
+                        script: """
+                            ${COMPOSE} -f docker-compose.yml -f docker-compose.pr.yml -p ${env.PR_PROJECT} down -v --remove-orphans
+                        """
+                    )
+                }
+            }
         }
 
         success {
