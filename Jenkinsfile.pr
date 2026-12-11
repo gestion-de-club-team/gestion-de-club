@@ -51,4 +51,4 @@ pipeline {
             echo 'Échec — la PR ne peut pas être mergée.'
         }
     }
-}
+}  
