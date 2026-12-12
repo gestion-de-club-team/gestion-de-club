@@ -34,7 +34,6 @@ services:
     networks:
       - club-net
 
-  
   frontend:
     image: gestion-club-frontend:${IMAGE_TAG:-latest}
     build:
@@ -44,13 +43,12 @@ services:
         VITE_SERVEUR: ""
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${FRONTEND_PORT:-3000}:80"
     depends_on:
       backend:
         condition: service_started
     networks:
       - club-net
-
 
 volumes:
   mongo_data:
